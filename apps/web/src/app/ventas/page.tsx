@@ -115,11 +115,7 @@ export default function VentasPage() {
     setVentasHerramientas(vh);
     setClientes(c);
     setPedidos(p);
-    setMaquinas(
-      m.filter(
-        (x) => x.estado === EstadoMaquina.LISTA_PARA_VENTA || x.estado === EstadoMaquina.RESERVADA,
-      ),
-    );
+    setMaquinas(m.filter((x) => x.estado !== EstadoMaquina.VENDIDA));
   }
 
   useEffect(() => {
@@ -451,7 +447,7 @@ export default function VentasPage() {
                 required
                 disabled={!!editVentaId}
               >
-                <option value="">Máquina (lista para venta o reservada)</option>
+                <option value="">Máquina que todavía no se vendió</option>
                 {maquinas.map((m) => (
                   <option key={m.id} value={m.id}>
                     {maquinaNombreConMarca(m)} — {ESTADO_LABELS[m.estado]}
@@ -461,7 +457,7 @@ export default function VentasPage() {
               </select>
               {maquinas.length === 0 && (
                 <p className="text-amber-700 text-sm">
-                  No hay máquinas en lista para venta o reservadas.
+                  No hay máquinas disponibles para registrar una venta.
                 </p>
               )}
               {reservaInfo && (

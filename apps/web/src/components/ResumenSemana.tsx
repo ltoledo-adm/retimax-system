@@ -165,7 +165,7 @@ export function ResumenSemana() {
                       Inicio {formatFecha(m.fechaInicio)} · Fin estimado {formatFecha(m.fechaFinEstimada)} · Fin{' '}
                       {formatFecha(m.fechaFinalizacion)} · Avances: {m.avances}
                       {m.precioMantenimientoEstimado
-                        ? ` · Estimado $${m.precioMantenimientoEstimado} USD`
+                        ? ` · Estimado Bs ${m.precioMantenimientoEstimado}`
                         : ''}
                     </p>
                     {m.marcas.map((marca) => (

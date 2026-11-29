@@ -19,8 +19,10 @@ const adminNav = [
 ];
 
 const empleadoNav = [
+  { href: '/mis-trabajos/nuevos', label: 'Por empezar' },
+  { href: '/mis-trabajos/pendientes', label: 'En curso' },
+  { href: '/mis-trabajos/finalizados', label: 'Finalizados' },
   { href: '/mis-maquinas', label: 'Máquinas' },
-  { href: '/mis-trabajos', label: 'Mis trabajos' },
 ];
 
 type AppUser = { nombre: string; email: string; rol: Rol };
@@ -49,11 +51,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           open ? 'translate-x-0' : '-translate-x-full'
         } lg:static lg:block`}
       >
-        <div className="p-6 border-b border-white/10">
-          <h1 className="text-xl font-bold tracking-wide">
-            RETI<span className="text-[#f5c842]">MAX</span>
-          </h1>
-          <p className="text-xs text-[#6c757d] mt-1">
+        <div className="p-4 border-b border-white/10">
+          <img src="/logo-importa.png" alt="IMPORTA & S" className="w-full h-16 object-contain bg-white rounded-lg p-1" />
+          <p className="text-xs text-[#6c757d] mt-2">
             {user?.rol === Rol.EMPLEADO ? 'Portal de trabajador' : 'Gestión de maquinaria'}
           </p>
         </div>
@@ -102,9 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <path strokeLinecap="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span className="font-bold">
-            RETI<span className="text-[#f5c842]">MAX</span>
-          </span>
+          <img src="/logo-importa.png" alt="IMPORTA & S" className="h-8 w-auto bg-white rounded px-1" />
           <div className="w-6" />
         </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>

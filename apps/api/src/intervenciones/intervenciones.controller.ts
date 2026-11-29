@@ -226,8 +226,12 @@ export class IntervencionesController {
 
   @Patch('intervenciones/:id/aprobar')
   @Roles(Rol.ADMIN)
-  aprobar(@Param('id') id: string, @CurrentUser() user: Usuario) {
-    return this.intervencionesService.aprobar(id, user);
+  aprobar(
+    @Param('id') id: string,
+    @CurrentUser() user: Usuario,
+    @Body() body: { precioMantenimientoAcordado?: string | null },
+  ) {
+    return this.intervencionesService.aprobar(id, user, body?.precioMantenimientoAcordado);
   }
 
   @Patch('intervenciones/:id/rechazar')

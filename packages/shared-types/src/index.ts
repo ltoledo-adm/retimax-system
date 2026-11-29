@@ -165,6 +165,7 @@ export interface IntervencionDto {
   fechaInicio?: string | null;
   fechaFinEstimada?: string | null;
   precioMantenimientoEstimado?: string | null;
+  precioMantenimientoAcordado?: string | null;
   fechaFinalizacion?: string | null;
   fechaAprobacion?: string | null;
   estadoAprobacion?: EstadoAprobacion;

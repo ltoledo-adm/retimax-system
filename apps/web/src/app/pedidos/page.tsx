@@ -7,6 +7,8 @@ import { AuthGuard } from '@/components/AuthGuard';
 import { ClienteModal } from '@/components/ClienteModal';
 import { ReciboPrint } from '@/components/ReciboPrint';
 import { apiFetch } from '@/lib/api';
+import { maquinaNombreConMarca } from '@/lib/maquina-display';
+import { ESTADO_LABELS } from '@/lib/labels';
 import { formatDecimal } from '@/lib/numbers';
 
 export default function PedidosPage() {
@@ -46,7 +48,7 @@ export default function PedidosPage() {
     ]);
     setPedidos(p);
     setClientes(c);
-    setMaquinas(m.filter((x) => x.estado === EstadoMaquina.LISTA_PARA_VENTA));
+    setMaquinas(m.filter((x) => x.estado !== EstadoMaquina.VENDIDA));
   }
 
   useEffect(() => {
@@ -245,10 +247,10 @@ export default function PedidosPage() {
                   onChange={(e) => onMaquinaChange(e.target.value)}
                   className="w-full rounded-lg border px-3 py-2"
                 >
-                  <option value="">Máquina existente (lista para venta)</option>
+                  <option value="">Máquina existente</option>
                   {maquinas.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.nombre}
+                      {maquinaNombreConMarca(m)} — {ESTADO_LABELS[m.estado]}
                       {m.precioVentaUsd ? ` — $${m.precioVentaUsd}` : ''}
                     </option>
                   ))}

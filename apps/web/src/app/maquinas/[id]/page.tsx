@@ -67,6 +67,7 @@ export default function MaquinaDetailPage() {
   const [fechaRecibida, setFechaRecibida] = useState('');
   const [recepcionDesc, setRecepcionDesc] = useState('');
   const [motivoDirecto, setMotivoDirecto] = useState('');
+  const [verHistorial, setVerHistorial] = useState(false);
   const [fotosLlegada, setFotosLlegada] = useState<File[]>([]);
 
   const [precioCompraUsd, setPrecioCompraUsd] = useState('');
@@ -406,8 +407,13 @@ export default function MaquinaDetailPage() {
     }
   }
 
-  async function aprobarIntervencion(id: string) {
-    await apiFetch(`/intervenciones/${id}/aprobar`, { method: 'PATCH' });
+  async function aprobarIntervencion(id: string, precioAcordado: string) {
+    await apiFetch(`/intervenciones/${id}/aprobar`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        precioMantenimientoAcordado: precioAcordado || null,
+      }),
+    });
     await load();
   }
 
@@ -713,10 +719,6 @@ export default function MaquinaDetailPage() {
                 <p className="font-bold text-amber-900">
                   {trabajosPendientesAprobacion.length} trabajo(s) listo(s) para aprobar
                 </p>
-                <p className="text-sm text-amber-900 mt-1">
-                  Desplácese a la sección de mantenimiento para validar lo realizado por el
-                  técnico.
-                </p>
               </div>
             )}
 
@@ -836,8 +838,10 @@ export default function MaquinaDetailPage() {
               />
             )}
 
-            {estado === EstadoMaquina.EN_MANTENIMIENTO && (
+            {(estado === EstadoMaquina.EN_MANTENIMIENTO ||
+              (estado === EstadoMaquina.VENDIDA && intervencionesMantenimiento.length > 0)) && (
               <MantenimientoPanel
+                yaVendida={estado === EstadoMaquina.VENDIDA}
                 trabajos={intervencionesMantenimiento}
                 imagenes={maquina.imagenes ?? []}
                 onListaParaVenta={pasarListaParaVenta}
@@ -860,11 +864,25 @@ export default function MaquinaDetailPage() {
             )}
           </div>
 
-          {/* CUADRO 3 — Historial */}
-          <div className="rounded-xl bg-white border p-6 space-y-6">
-            <h3 className="font-semibold text-lg">Historial</h3>
+          <div className="rounded-xl bg-white border p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-semibold text-lg">Historial</h3>
+              <button
+                type="button"
+                onClick={() => setVerHistorial((v) => !v)}
+                className="text-sm font-semibold underline"
+              >
+                {verHistorial ? 'Ocultar' : 'Ver detalles'}
+              </button>
+            </div>
+            {!verHistorial && (
+              <p className="text-sm text-[#6c757d]">
+                {(maquina.historialEstados?.length ?? 0)} cambio(s) de estado ·{' '}
+                {(maquina.intervenciones?.length ?? 0)} registro(s) de trabajo
+              </p>
+            )}
 
-            {maquina.historialEstados && maquina.historialEstados.length > 0 && (
+            {verHistorial && maquina.historialEstados && maquina.historialEstados.length > 0 && (
               <div>
                 <p className="text-sm font-medium text-[#6c757d] mb-3">Cambios de estado</p>
                 <div className="space-y-2">
@@ -884,26 +902,21 @@ export default function MaquinaDetailPage() {
               </div>
             )}
 
-            {maquina.intervenciones && maquina.intervenciones.length > 0 && (
+            {verHistorial && maquina.intervenciones && maquina.intervenciones.length > 0 && (
               <div>
                 <p className="text-sm font-medium text-[#6c757d] mb-3">Auditoría de trabajos</p>
                 <div className="space-y-3">
                   {maquina.intervenciones.map((i) => (
-                    <div key={i.id} className="border-l-4 border-[#f5c842] pl-4 py-1 text-sm">
-                      <div className="flex flex-wrap gap-2 text-xs text-[#6c757d]">
-                        <span>{new Date(i.createdAt).toLocaleString('es-BO')}</span>
-                        <span>•</span>
-                        <span>{TIPO_INTERVENCION_LABELS[i.tipo]}</span>
-                        <span>•</span>
-                        <span>{AREA_LABELS[i.area]}</span>
-                      </div>
-                      <p className="mt-1">{i.descripcion}</p>
-                      <p className="text-[#6c757d] mt-1">
+                    <details key={i.id} className="border-l-4 border-[#f5c842] pl-4 py-1 text-sm">
+                      <summary className="cursor-pointer font-medium">
                         {i.responsableNombre ?? i.responsable?.nombreCompleto ?? '—'}
-                        {i.estadoIntervencion && (
-                          <> — {(i.estadoIntervencion as string).replace(/_/g, ' ')}</>
-                        )}
-                      </p>
+                        {i.estadoIntervencion ? ` — ${(i.estadoIntervencion as string).replace(/_/g, ' ')}` : ''}
+                        {' · '}
+                        {new Date(i.createdAt).toLocaleDateString('es-BO')}
+                        {' · '}
+                        {AREA_LABELS[i.area]}
+                      </summary>
+                      <p className="mt-1">{i.descripcion}</p>
                       {(i.fechaAsignacion || i.fechaInicio || i.fechaFinalizacion) && (
                         <p className="text-xs text-[#6c757d] mt-1">
                           {i.fechaAsignacion && <>Asignado: {formatDateTime(i.fechaAsignacion)}</>}
@@ -916,7 +929,12 @@ export default function MaquinaDetailPage() {
                       )}
                       {i.precioMantenimientoEstimado && (
                         <p className="text-xs mt-1">
-                          Precio estimado del mantenimiento: ${i.precioMantenimientoEstimado} USD
+                          Precio indicado por el trabajador: Bs {i.precioMantenimientoEstimado}
+                        </p>
+                      )}
+                      {i.precioMantenimientoAcordado && (
+                        <p className="text-xs mt-1">
+                          Precio acordado: Bs {i.precioMantenimientoAcordado}
                         </p>
                       )}
                       {!!i.marcasCalendario?.length && (
@@ -932,13 +950,13 @@ export default function MaquinaDetailPage() {
                         <p className="mt-1 bg-gray-50 p-2 rounded text-xs">{i.detalleTrabajo}</p>
                       )}
                       <AvancesList avances={i.avances} />
-                    </div>
+                    </details>
                   ))}
                 </div>
               </div>
             )}
 
-            {(!maquina.historialEstados?.length && !maquina.intervenciones?.length) && (
+            {verHistorial && !maquina.historialEstados?.length && !maquina.intervenciones?.length && (
               <p className="text-sm text-[#6c757d]">Sin registros aún.</p>
             )}
           </div>

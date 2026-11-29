@@ -240,6 +240,7 @@ model Intervencion {
   fechaInicio        DateTime?
   fechaFinEstimada   DateTime?
   precioMantenimientoEstimado Decimal? @db.Decimal(10, 2)
+  precioMantenimientoAcordado Decimal? @db.Decimal(10, 2)
   fechaFinalizacion  DateTime?
   fechaAprobacion    DateTime?
   aprobadoPorId      String?

@@ -31,7 +31,6 @@ const PUEDE_EDITAR_PRECIO = new Set<EstadoIntervencion>([
   EstadoIntervencion.ASIGNADO,
   EstadoIntervencion.EN_PROCESO,
   EstadoIntervencion.RECHAZADO,
-  EstadoIntervencion.FINALIZADO,
 ]);
 
 @Injectable()
@@ -283,7 +282,7 @@ export class IntervencionesService {
     const intervencion = await this.getForEmployee(id, user);
     if (!PUEDE_EDITAR_PRECIO.has(intervencion.estadoIntervencion)) {
       throw new BadRequestException(
-        'El precio ya no se puede cambiar. El administrador ya aprobó el trabajo.',
+        'El precio ya no se puede cambiar. El trabajo ya fue finalizado.',
       );
     }
     const updated = await this.prisma.intervencion.update({
@@ -435,7 +434,7 @@ export class IntervencionesService {
     return toIntervencionDto(updated, { employeeView: true });
   }
 
-  async aprobar(id: string, user: Usuario) {
+  async aprobar(id: string, user: Usuario, precioAcordado?: string | null) {
     const intervencion = await this.prisma.intervencion.findUnique({
       where: { id },
       include: this.includeRelations(),
@@ -445,6 +444,11 @@ export class IntervencionesService {
       throw new BadRequestException('Solo se aprueban trabajos finalizados');
     }
 
+    const acordado =
+      precioAcordado !== undefined
+        ? this.precioFlexible(precioAcordado)
+        : intervencion.precioMantenimientoEstimado;
+
     const updated = await this.prisma.intervencion.update({
       where: { id },
       data: {
@@ -452,6 +456,7 @@ export class IntervencionesService {
         estadoAprobacion: EstadoAprobacion.APROBADO,
         fechaAprobacion: new Date(),
         aprobadoPorId: user.id,
+        precioMantenimientoAcordado: acordado,
       },
       include: this.includeRelations(),
     });

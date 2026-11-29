@@ -108,6 +108,7 @@ export function toIntervencionDto(
   }>;
   fechaFinEstimada?: Date | null;
   precioMantenimientoEstimado?: Decimal | null;
+  precioMantenimientoAcordado?: Decimal | null;
   marcasCalendario?: Array<{
     id: string;
     tipo: string;
@@ -158,6 +159,7 @@ export function toIntervencionDto(
     fechaInicio: i.fechaInicio?.toISOString() ?? null,
     fechaFinEstimada: i.fechaFinEstimada?.toISOString() ?? null,
     precioMantenimientoEstimado: decimalToString(i.precioMantenimientoEstimado),
+    precioMantenimientoAcordado: decimalToString(i.precioMantenimientoAcordado),
     fechaFinalizacion: i.fechaFinalizacion?.toISOString() ?? null,
     fechaAprobacion: i.fechaAprobacion?.toISOString() ?? null,
     estadoAprobacion: i.estadoAprobacion,

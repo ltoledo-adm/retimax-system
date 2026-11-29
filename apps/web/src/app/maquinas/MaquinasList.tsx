@@ -46,9 +46,10 @@ export default function MaquinasList() {
   }, [estadoFilter]);
 
   const filtered = useMemo(() => {
+    const base = estadoFilter ? maquinas : maquinas.filter((m) => m.estado !== EstadoMaquina.VENDIDA);
     const q = search.trim().toLowerCase();
-    if (!q) return maquinas;
-    return maquinas.filter(
+    if (!q) return base;
+    return base.filter(
       (m) =>
         m.nombre.toLowerCase().includes(q) ||
         m.tipo.toLowerCase().includes(q) ||
@@ -57,7 +58,7 @@ export default function MaquinasList() {
         m.proveedor?.nombre.toLowerCase().includes(q) ||
         ESTADO_LABELS[m.estado].toLowerCase().includes(q),
     );
-  }, [maquinas, search]);
+  }, [maquinas, search, estadoFilter]);
 
   return (
     <AuthGuard adminOnly>
@@ -66,8 +67,20 @@ export default function MaquinasList() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
               <h2 className="text-2xl font-bold">Máquinas</h2>
-              {estadoFilter && (
-                <p className="text-[#6c757d]">Filtrado: {ESTADO_LABELS[estadoFilter]}</p>
+              {estadoFilter ? (
+                <p className="text-[#6c757d]">
+                  Filtrado: {ESTADO_LABELS[estadoFilter]}{' '}
+                  <Link href="/maquinas" className="underline">
+                    Ver en proceso
+                  </Link>
+                </p>
+              ) : (
+                <p className="text-[#6c757d]">
+                  Las vendidas están aparte.{' '}
+                  <Link href="/maquinas?estado=VENDIDA" className="underline">
+                    Ver vendidas
+                  </Link>
+                </p>
               )}
               <p className="text-sm text-[#6c757d]">{filtered.length} resultado(s)</p>
             </div>

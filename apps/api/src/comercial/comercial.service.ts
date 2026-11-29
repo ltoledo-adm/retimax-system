@@ -45,6 +45,9 @@ export class ComercialService {
     if (dto.maquinaId) {
       const maquina = await this.prisma.maquina.findUnique({ where: { id: dto.maquinaId } });
       if (!maquina) throw new BadRequestException('Máquina no encontrada');
+      if (maquina.estado === EstadoMaquina.VENDIDA) {
+        throw new BadRequestException('La máquina ya fue vendida');
+      }
     }
 
     const pedido = await this.prisma.$transaction(async (tx) => {
@@ -106,10 +109,24 @@ export class ComercialService {
       });
 
       if (created.maquinaId && !dto.nuevaMaquina) {
-        await tx.maquina.update({
-          where: { id: created.maquinaId },
-          data: { estado: EstadoMaquina.RESERVADA },
-        });
+        const actual = await tx.maquina.findUnique({ where: { id: created.maquinaId } });
+        if (actual?.estado === EstadoMaquina.LISTA_PARA_VENTA) {
+          await tx.maquina.update({
+            where: { id: created.maquinaId },
+            data: { estado: EstadoMaquina.RESERVADA },
+          });
+          if (userId) {
+            await tx.historialEstado.create({
+              data: {
+                maquinaId: created.maquinaId,
+                estado: EstadoMaquina.RESERVADA,
+                anterior: EstadoMaquina.LISTA_PARA_VENTA,
+                motivo: `Reserva — cliente ${cliente.nombre}`,
+                creadoPorId: userId,
+              },
+            });
+          }
+        }
       }
 
       return tx.pedido.findUniqueOrThrow({
@@ -173,7 +190,7 @@ export class ComercialService {
       },
     });
 
-    if (dto.estado === EstadoPedido.CANCELADO && updated.maquinaId) {
+    if (dto.estado === EstadoPedido.CANCELADO && updated.maquinaId && updated.maquina?.estado === EstadoMaquina.RESERVADA) {
       await this.prisma.maquina.update({
         where: { id: updated.maquinaId },
         data: { estado: EstadoMaquina.LISTA_PARA_VENTA },
@@ -227,12 +244,8 @@ export class ComercialService {
       include: { venta: true },
     });
     if (!maquina) throw new BadRequestException('Máquina no encontrada');
-    if (maquina.venta) throw new BadRequestException('La máquina ya fue vendida');
-    if (
-      maquina.estado !== EstadoMaquina.LISTA_PARA_VENTA &&
-      maquina.estado !== EstadoMaquina.RESERVADA
-    ) {
-      throw new BadRequestException('La máquina no está lista para venta');
+    if (maquina.venta || maquina.estado === EstadoMaquina.VENDIDA) {
+      throw new BadRequestException('La máquina ya fue vendida');
     }
 
     const cliente = await this.prisma.cliente.findUnique({ where: { id: dto.clienteId } });

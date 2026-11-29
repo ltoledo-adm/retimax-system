@@ -93,8 +93,8 @@ export function TrabajoEmpleadoPanel({
   const abierto =
     trabajo.estadoIntervencion === EstadoIntervencion.EN_PROCESO ||
     trabajo.estadoIntervencion === EstadoIntervencion.RECHAZADO;
-  const puedeEditarPrecio =
-    abierto || trabajo.estadoIntervencion === EstadoIntervencion.FINALIZADO;
+  const [mostrarCierre, setMostrarCierre] = useState(false);
+  const puedeEditarPrecio = abierto;
 
   async function run(task: () => Promise<void>) {
     setBusy(true);
@@ -309,9 +309,9 @@ export function TrabajoEmpleadoPanel({
 
       {puedeEditarPrecio ? (
         <form onSubmit={guardarPrecio} className="space-y-2 rounded-lg border border-gray-200 p-3">
-          <p className="text-sm font-medium">Precio estimado del mantenimiento</p>
+          <p className="text-sm font-medium">Precio estimado del mantenimiento (Bs)</p>
           <p className="text-xs text-[#6c757d]">
-            Opcional, en dólares. Puede dejarlo vacío al empezar y cambiarlo hasta que el administrador apruebe.
+            Opcional, en bolivianos. El administrador puede ajustarlo al validar el trabajo.
           </p>
           <input
             type="number"
@@ -334,7 +334,7 @@ export function TrabajoEmpleadoPanel({
         trabajo.precioMantenimientoEstimado && (
           <p className="text-sm">
             <span className="text-[#6c757d]">Precio estimado del mantenimiento:</span>{' '}
-            <strong>${trabajo.precioMantenimientoEstimado} USD</strong>
+            <strong>Bs {trabajo.precioMantenimientoEstimado}</strong>
           </p>
         )
       )}
@@ -396,9 +396,9 @@ export function TrabajoEmpleadoPanel({
             </label>
           </div>
           <label className="block text-xs text-[#6c757d]">
-            Precio estimado del mantenimiento (USD, opcional)
+            Precio estimado del mantenimiento (Bs, opcional)
             <span className="block font-normal">
-              Si todavía no lo sabe, déjelo vacío. Puede cambiarlo después.
+              Si todavía no lo sabe, déjelo vacío. Puede cambiarlo mientras el trabajo sigue abierto.
             </span>
             <input
               type="number"
@@ -515,6 +515,15 @@ export function TrabajoEmpleadoPanel({
             </button>
           </form>
 
+          {!mostrarCierre ? (
+            <button
+              type="button"
+              onClick={() => setMostrarCierre(true)}
+              className="rounded-lg border border-green-700 text-green-800 px-4 py-2 text-sm font-semibold"
+            >
+              Ya terminé: pasar a finalizado
+            </button>
+          ) : (
           <form onSubmit={finalizar} className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
             <p className="text-sm font-medium">Trabajo terminado</p>
             <p className="text-xs text-[#6c757d]">
@@ -553,12 +562,13 @@ export function TrabajoEmpleadoPanel({
               Enviar a aprobación
             </button>
           </form>
+          )}
         </div>
       )}
 
       {trabajo.estadoIntervencion === EstadoIntervencion.FINALIZADO && (
         <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
-          Trabajo enviado. Esperando aprobación del administrador. El precio estimado todavía se puede corregir.
+          Trabajo finalizado. Ya no se puede modificar. Puede volver a leerlo cuando se lo pidan.
         </p>
       )}
 

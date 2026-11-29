@@ -14,7 +14,8 @@ type Props = {
   onOmitirMantenimiento: (motivo: string) => void;
   actionLoading: boolean;
   todosTrabajosAprobados: boolean;
-  onAprobar: (id: string) => void;
+  yaVendida?: boolean;
+  onAprobar: (id: string, precioAcordado: string) => void;
   onRechazar: (id: string) => void;
 };
 
@@ -31,66 +32,86 @@ function TrabajoCard({
 }: {
   i: IntervencionDto;
   imagenes: ImagenMaquinaDto[];
-  onAprobar: (id: string) => void;
+  onAprobar: (id: string, precioAcordado: string) => void;
   onRechazar: (id: string) => void;
   modo: 'pendiente' | 'curso' | 'aprobado';
 }) {
   const fotos = fotosDeTrabajo(imagenes, i.id);
+  const [abierto, setAbierto] = useState(false);
+  const [precioAcordado, setPrecioAcordado] = useState(
+    i.precioMantenimientoAcordado ?? i.precioMantenimientoEstimado ?? '',
+  );
 
   return (
     <div className="rounded-lg border p-3 text-sm">
       <p className="font-medium">
         {AREA_LABELS[i.area]} — {i.responsableNombre ?? i.responsable?.nombreCompleto}
       </p>
-      <p className="text-[#6c757d] mt-1 text-xs">Orden (diagnóstico): {i.descripcion}</p>
+      <p className="text-[#6c757d] mt-1 text-xs">
+        Indicó Bs {i.precioMantenimientoEstimado || '—'}
+        {i.precioMantenimientoAcordado ? ` · Acordado Bs ${i.precioMantenimientoAcordado}` : ''}
+      </p>
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        className="mt-2 text-xs font-semibold underline"
+      >
+        {abierto ? 'Ocultar detalle' : 'Ver detalle'}
+      </button>
 
-      {modo === 'pendiente' && (
-        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-2">
-          Trabajo enviado. Esperando aprobación del administrador.
-        </p>
-      )}
-
-      {i.detalleTrabajo && (
-        <p className="mt-2 bg-gray-50 p-2 rounded text-sm">
-          <span className="font-medium">Trabajo realizado:</span> {i.detalleTrabajo}
-        </p>
-      )}
-      {i.observaciones && (
-        <p className="mt-1 text-[#6c757d] text-xs">Observaciones del técnico: {i.observaciones}</p>
-      )}
-      <AvancesList avances={i.avances} />
-
-      {fotos.length > 0 && (
-        <div className="mt-2">
-          <p className="text-xs font-medium mb-1">Fotos del trabajo</p>
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {fotos.map((f) => (
-              <a key={f.id} href={f.url} target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={f.thumbnailUrl || f.url}
-                  alt=""
-                  className="h-16 w-full object-cover rounded border"
-                />
-              </a>
-            ))}
+      {abierto && (
+        <div className="mt-2 space-y-2">
+          <p className="text-xs text-[#6c757d]">Orden: {i.descripcion}</p>
+          {i.detalleTrabajo && (
+            <p className="bg-gray-50 p-2 rounded text-sm">
+              <span className="font-medium">Trabajo realizado:</span> {i.detalleTrabajo}
+            </p>
+          )}
+          {i.observaciones && (
+            <p className="text-[#6c757d] text-xs">Observaciones del técnico: {i.observaciones}</p>
+          )}
+          <AvancesList avances={i.avances} />
+          {fotos.length > 0 && (
+            <div>
+              <p className="text-xs font-medium mb-1">Fotos del trabajo</p>
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {fotos.map((f) => (
+                  <a key={f.id} href={f.url} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={f.thumbnailUrl || f.url}
+                      alt=""
+                      className="h-16 w-full object-cover rounded border"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="text-xs text-[#6c757d] grid grid-cols-1 sm:grid-cols-2 gap-1">
+            <p>Estado: {(i.estadoIntervencion ?? 'ASIGNADO').replace(/_/g, ' ')}</p>
+            <p>Asignado: {formatDateTime(i.fechaAsignacion ?? i.createdAt)}</p>
+            {i.fechaInicio && <p>Inicio: {formatDateTime(i.fechaInicio)}</p>}
+            {i.fechaFinalizacion && <p>Finalizado: {formatDateTime(i.fechaFinalizacion)}</p>}
+            {i.fechaAprobacion && <p>Aprobado: {formatDateTime(i.fechaAprobacion)}</p>}
           </div>
         </div>
       )}
 
-      <div className="text-xs text-[#6c757d] mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
-        <p>Estado: {(i.estadoIntervencion ?? 'ASIGNADO').replace(/_/g, ' ')}</p>
-        <p>Asignado: {formatDateTime(i.fechaAsignacion ?? i.createdAt)}</p>
-        {i.fechaInicio && <p>Inicio: {formatDateTime(i.fechaInicio)}</p>}
-        {i.fechaFinalizacion && <p>Finalizado: {formatDateTime(i.fechaFinalizacion)}</p>}
-        {i.fechaAprobacion && <p>Aprobado: {formatDateTime(i.fechaAprobacion)}</p>}
-      </div>
-
       {modo === 'pendiente' && (
-        <div className="flex flex-wrap gap-2 mt-3">
+        <div className="flex flex-wrap gap-2 mt-3 items-end">
+          <label className="text-xs text-[#6c757d]">
+            Precio acordado (Bs)
+            <input
+              value={precioAcordado}
+              onChange={(e) => setPrecioAcordado(e.target.value)}
+              className="mt-1 block w-28 rounded-lg border px-2 py-2 text-sm text-[#1a1a1a]"
+              inputMode="decimal"
+            />
+          </label>
           <button
             type="button"
-            onClick={() => onAprobar(i.id)}
+            onClick={() => onAprobar(i.id, precioAcordado.trim())}
             className="text-sm bg-green-700 text-white px-4 py-2 rounded-lg font-semibold"
           >
             Validar trabajo
@@ -110,9 +131,18 @@ function TrabajoCard({
           <p className="w-full text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
             Trabajo enviado. Esperando aprobación del administrador.
           </p>
+          <label className="text-xs text-[#6c757d]">
+            Precio acordado (Bs)
+            <input
+              value={precioAcordado}
+              onChange={(e) => setPrecioAcordado(e.target.value)}
+              className="mt-1 block w-28 rounded-lg border px-2 py-2 text-sm text-[#1a1a1a]"
+              inputMode="decimal"
+            />
+          </label>
           <button
             type="button"
-            onClick={() => onAprobar(i.id)}
+            onClick={() => onAprobar(i.id, precioAcordado.trim())}
             className="text-sm bg-green-700 text-white px-4 py-2 rounded-lg font-semibold"
           >
             Validar trabajo
@@ -141,6 +171,7 @@ export function MantenimientoPanel({
   onOmitirMantenimiento,
   actionLoading,
   todosTrabajosAprobados,
+  yaVendida = false,
   onAprobar,
   onRechazar,
 }: Props) {
@@ -164,14 +195,11 @@ export function MantenimientoPanel({
           <p className="text-base font-bold text-amber-900">
             Aprobación pendiente ({pendientes.length})
           </p>
-          <p className="text-sm text-amber-900">
-            Un técnico finalizó su trabajo. Revise el detalle abajo y pulse &quot;Validar
-            trabajo&quot;.
-          </p>
+          <p className="text-sm text-amber-900">Abra el detalle y confirme el precio en bolivianos.</p>
         </div>
       )}
 
-      {trabajos.length === 0 ? (
+      {!yaVendida && trabajos.length === 0 ? (
         <div className="space-y-3">
           <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
             No hay trabajos asignados por área. Puede continuar a lista para venta si no aplica
@@ -238,7 +266,7 @@ export function MantenimientoPanel({
         </>
       )}
 
-      {todosTrabajosAprobados && trabajos.length > 0 && (
+      {!yaVendida && todosTrabajosAprobados && trabajos.length > 0 && (
         <button
           type="button"
           disabled={actionLoading}
@@ -249,6 +277,7 @@ export function MantenimientoPanel({
         </button>
       )}
 
+      {!yaVendida && (
       <div className="space-y-3 rounded-lg border border-green-200 bg-green-50 p-4">
         <label className="flex items-center gap-2 text-sm">
           <input
@@ -281,6 +310,7 @@ export function MantenimientoPanel({
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

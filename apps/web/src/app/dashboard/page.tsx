@@ -7,11 +7,13 @@ import { AppShell } from '@/components/AppShell';
 import { AuthGuard } from '@/components/AuthGuard';
 import { apiFetch } from '@/lib/api';
 import { ESTADO_COLORS, ESTADO_LABELS } from '@/lib/labels';
+import { maquinaNombreConMarca } from '@/lib/maquina-display';
 
 export default function DashboardPage() {
   const [resumen, setResumen] = useState<DashboardResumen | null>(null);
   const [pendientes, setPendientes] = useState<IntervencionDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [verPendientes, setVerPendientes] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -51,20 +53,32 @@ export default function DashboardPage() {
                   <p className="font-bold text-amber-900 text-lg">
                     Trabajos por aprobar: {pendientes.length}
                   </p>
-                  <ul className="mt-2 space-y-1 text-sm">
-                    {pendientes.slice(0, 5).map((p) => (
-                      <li key={p.id}>
-                        <Link
-                          href={`/maquinas/${p.maquinaId}`}
-                          className="text-amber-900 underline font-medium"
-                        >
-                          {p.maquina?.nombre ?? 'Máquina'} — {p.responsableNombre ?? 'Técnico'}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  {pendientes.length > 5 && (
-                    <p className="text-xs text-amber-800 mt-2">Y {pendientes.length - 5} más…</p>
+                  <p className="text-sm text-amber-900 mt-1">
+                    Hay trabajos finalizados que todavía no se validan.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setVerPendientes((v) => !v)}
+                    className="mt-3 text-sm font-semibold underline text-amber-950"
+                  >
+                    {verPendientes ? 'Ocultar detalles' : 'Ver detalles'}
+                  </button>
+                  {verPendientes && (
+                    <ul className="mt-3 space-y-1 text-sm">
+                      {pendientes.map((p) => (
+                        <li key={p.id}>
+                          <Link
+                            href={`/maquinas/${p.maquinaId}`}
+                            className="text-amber-900 underline font-medium"
+                          >
+                            {p.maquina
+                              ? maquinaNombreConMarca(p.maquina)
+                              : 'Máquina'}{' '}
+                            — {p.responsableNombre ?? 'Técnico'}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
               )}
