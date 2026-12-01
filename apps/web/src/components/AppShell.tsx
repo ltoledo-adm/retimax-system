@@ -45,11 +45,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f8f9fa] overflow-x-hidden">
+    <div className="min-h-screen bg-[#f8f9fa]">
       <aside
-        className={`w-64 shrink-0 flex-col bg-[#1a1a1a] text-white ${
-          open ? 'fixed inset-y-0 left-0 z-40 flex h-dvh' : 'hidden'
-        } lg:sticky lg:top-0 lg:flex lg:h-screen lg:inset-auto lg:z-auto`}
+        className={`fixed inset-y-0 left-0 z-40 h-dvh w-64 flex-col bg-[#1a1a1a] text-white ${
+          open ? 'flex' : 'hidden'
+        } lg:flex`}
       >
         <div className="shrink-0 p-3 border-b border-white/10">
           <img src="/logo-importa.png" alt="IMPORTA & S" className="w-full h-auto bg-white rounded-lg" />
@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      <div className="flex-1 flex flex-col min-w-0 w-full">
+      <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
         <header className="lg:hidden sticky top-0 z-20 bg-[#1a1a1a] text-white px-3 py-2 flex items-center gap-3">
           <button onClick={() => setOpen(true)} aria-label="Menú" className="shrink-0 p-1">
             <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
