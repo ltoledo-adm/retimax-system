@@ -58,6 +58,7 @@ export default function MaquinaDetailPage() {
   const [editTipo, setEditTipo] = useState('');
   const [editMarca, setEditMarca] = useState('');
   const [editModelo, setEditModelo] = useState('');
+  const [editContenedor, setEditContenedor] = useState('');
   const [editAnio, setEditAnio] = useState('');
   const [editProveedorId, setEditProveedorId] = useState('');
   const [editDescripcion, setEditDescripcion] = useState('');
@@ -79,15 +80,14 @@ export default function MaquinaDetailPage() {
     setEditTipo(data.tipo);
     setEditMarca(data.marca);
     setEditModelo(data.modelo);
+    setEditContenedor(data.contenedor ?? '');
     setEditAnio(data.anio != null ? String(data.anio) : '');
     setEditProveedorId(data.proveedorId);
     setEditDescripcion(data.descripcionAcordada ?? data.descripcionLlegada ?? '');
     setRecepcionDesc(data.descripcionLlegada ?? '');
     setFechaDespacho(data.fechaDespacho?.slice(0, 10) ?? '');
     setFechaLlegadaEst(data.fechaLlegadaEstimada?.slice(0, 10) ?? '');
-    setFechaRecibida(
-      data.fechaLlegadaReal?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
-    );
+    setFechaRecibida(data.fechaLlegadaReal?.slice(0, 10) ?? '');
     setPrecioCompraUsd(data.precioCompraUsd ?? '');
     setPrecioVentaUsd(data.precioVentaUsd ?? '');
     setMonedaCompra(data.monedaCompra ?? Moneda.USD);
@@ -202,6 +202,23 @@ export default function MaquinaDetailPage() {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al registrar tránsito');
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function saltarA(destino: EstadoMaquina) {
+    setActionLoading(true);
+    setError('');
+    try {
+      await apiFetch(`/maquinas/${params.id}/saltar`, {
+        method: 'POST',
+        body: JSON.stringify({ estado: destino }),
+      });
+      setVolverAtras(false);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo cambiar el estado');
     } finally {
       setActionLoading(false);
     }
@@ -343,6 +360,7 @@ export default function MaquinaDetailPage() {
           tipo: editTipo.trim(),
           marca: editMarca.trim(),
           modelo: editModelo.trim(),
+          contenedor: editContenedor.trim() || null,
           anio: editAnio.trim() ? Number(editAnio) : null,
           proveedorId: editProveedorId,
           descripcionLlegada: editDescripcion,
@@ -441,7 +459,7 @@ export default function MaquinaDetailPage() {
   return (
     <AuthGuard adminOnly>
       <AppShell>
-        <div className="max-w-5xl mx-auto space-y-6">
+        <div className="max-w-5xl mx-auto space-y-6 min-w-0">
           {error && (
             <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-2">
               {error}
@@ -449,11 +467,11 @@ export default function MaquinaDetailPage() {
           )}
 
           {/* CUADRO 1 — Datos principales + fotos + despacho */}
-          <div className="rounded-xl bg-white border p-6 space-y-4">
+          <div className="rounded-xl bg-white border p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-bold">{maquinaNombrePrincipal(maquina)}</h2>
-                <p className="text-lg text-[#6c757d]">{maquinaDetalleLinea(maquina)}</p>
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-bold break-words">{maquinaNombrePrincipal(maquina)}</h2>
+                <p className="text-base sm:text-lg text-[#6c757d] break-words">{maquinaDetalleLinea(maquina)}</p>
                 {(maquina.revisoresEnCurso?.length || maquina.tomadaPor) && (
                   <p className="text-sm font-medium text-amber-800 mt-1">
                     En curso:{' '}
@@ -530,6 +548,12 @@ export default function MaquinaDetailPage() {
                   className="rounded-lg border px-3 py-2"
                 />
                 <input
+                  value={editContenedor}
+                  onChange={(e) => setEditContenedor(e.target.value)}
+                  placeholder="Contenedor (póliza)"
+                  className="rounded-lg border px-3 py-2 md:col-span-2"
+                />
+                <input
                   type="number"
                   min={1950}
                   max={2100}
@@ -604,6 +628,10 @@ export default function MaquinaDetailPage() {
               </form>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                <p className="break-words">
+                  <span className="text-[#6c757d]">Contenedor:</span>{' '}
+                  {maquina.contenedor?.trim() || 'Sin anotar'}
+                </p>
                 <p>
                   <span className="text-[#6c757d]">Proveedor:</span> {maquina.proveedor?.nombre}
                 </p>
@@ -674,15 +702,17 @@ export default function MaquinaDetailPage() {
                   className="rounded-lg bg-amber-50 border border-amber-200 p-4 space-y-3"
                 >
                   <p className="text-sm font-medium">Confirmar despacho → En tránsito</p>
+                  <p className="text-sm text-[#6c757d]">
+                    La fecha no es obligatoria. Si la máquina ya está en el taller, use los botones de abajo.
+                  </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm mb-1">Fecha de salida / despacho *</label>
+                      <label className="block text-sm mb-1">Fecha de salida / despacho</label>
                       <input
                         type="date"
                         value={fechaDespacho}
                         onChange={(e) => setFechaDespacho(e.target.value)}
-                        className="w-full rounded-lg border px-3 py-2"
-                        required
+                        className="w-full max-w-full rounded-lg border px-3 py-2"
                       />
                     </div>
                     <div>
@@ -703,6 +733,30 @@ export default function MaquinaDetailPage() {
                     {actionLoading ? 'Guardando...' : 'Confirmar despacho — pasar a En tránsito'}
                   </button>
                 </form>
+                <div className="rounded-lg border border-green-200 bg-green-50 p-4 space-y-3">
+                  <p className="text-sm font-medium">Si la máquina ya está en el taller</p>
+                  <p className="text-sm text-[#6c757d]">
+                    Puede saltar el viaje. No se pide fecha de despacho ni de llegada.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={() => saltarA(EstadoMaquina.RECIBIDA)}
+                      className="rounded-lg bg-cyan-700 text-white px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+                    >
+                      Marcar recibida
+                    </button>
+                    <button
+                      type="button"
+                      disabled={actionLoading}
+                      onClick={() => saltarA(EstadoMaquina.EN_DIAGNOSTICO)}
+                      className="rounded-lg bg-[#1a1a1a] text-white px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+                    >
+                      Pasar a diagnóstico
+                    </button>
+                  </div>
+                </div>
               </>
             )}
           </div>
@@ -755,14 +809,14 @@ export default function MaquinaDetailPage() {
                     Despachada el {new Date(maquina.fechaDespacho).toLocaleDateString('es-BO')}
                   </p>
                 )}
-                <div className="flex flex-wrap items-end gap-3">
-                  <div>
-                    <label className="block text-sm mb-1">Fecha de llegada al taller</label>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3">
+                  <div className="min-w-0 w-full sm:w-auto">
+                    <label className="block text-sm mb-1">Fecha de llegada al taller (opcional)</label>
                     <input
                       type="date"
                       value={fechaRecibida}
                       onChange={(e) => setFechaRecibida(e.target.value)}
-                      className="rounded-lg border px-3 py-2"
+                      className="w-full max-w-full rounded-lg border px-3 py-2"
                     />
                   </div>
                   <button
@@ -772,6 +826,14 @@ export default function MaquinaDetailPage() {
                     className="rounded-lg bg-cyan-700 text-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
                   >
                     {actionLoading ? '...' : 'Marcar recibida en taller'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={actionLoading}
+                    onClick={() => saltarA(EstadoMaquina.EN_DIAGNOSTICO)}
+                    className="rounded-lg border border-[#1a1a1a] px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+                  >
+                    Pasar a diagnóstico
                   </button>
                 </div>
               </div>
@@ -803,6 +865,14 @@ export default function MaquinaDetailPage() {
                   {actionLoading ? 'Guardando...' : 'Confirmar recepción → Diagnóstico'}
                 </button>
               </form>
+              <button
+                type="button"
+                disabled={actionLoading}
+                onClick={() => saltarA(EstadoMaquina.EN_DIAGNOSTICO)}
+                className="rounded-lg border border-[#1a1a1a] px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+              >
+                Pasar a diagnóstico sin el descargo
+              </button>
               <div className="space-y-3 rounded-lg border border-green-200 bg-green-50 p-4">
                 <p className="text-sm font-medium">
                   Si se vende así como llegó, sin diagnóstico ni mantenimiento

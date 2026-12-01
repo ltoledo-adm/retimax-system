@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { EstadoMaquina, MaquinaDto } from '@retimax/shared-types';
 import { AppShell } from '@/components/AppShell';
 import { AuthGuard } from '@/components/AuthGuard';
@@ -13,7 +13,6 @@ import { maquinaDetalleLinea, maquinaNombrePrincipal } from '@/lib/maquina-displ
 type ViewMode = 'grid' | 'list';
 
 export default function MaquinasList() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const estadoFilter = searchParams.get('estado') as EstadoMaquina | null;
   const [maquinas, setMaquinas] = useState<MaquinaDto[]>([]);
@@ -55,6 +54,7 @@ export default function MaquinasList() {
         m.tipo.toLowerCase().includes(q) ||
         m.marca.toLowerCase().includes(q) ||
         m.modelo.toLowerCase().includes(q) ||
+        m.contenedor?.toLowerCase().includes(q) ||
         m.proveedor?.nombre.toLowerCase().includes(q) ||
         ESTADO_LABELS[m.estado].toLowerCase().includes(q),
     );
@@ -123,53 +123,51 @@ export default function MaquinasList() {
             <div className="rounded-xl bg-white p-8 text-center border">
               <p className="text-[#6c757d]">No se encontraron máquinas</p>
             </div>
-          ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          ) : (
+            <>
+            <div className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 ${viewMode === 'list' ? 'md:hidden' : ''}`}>
               {filtered.map((m) => {
                 const thumb = m.imagenes?.[0]?.thumbnailUrl;
                 return (
                   <div
                     key={m.id}
-                    role="link"
-                    tabIndex={0}
-                    onClick={() => router.push(`/maquinas/${m.id}`)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') router.push(`/maquinas/${m.id}`);
-                    }}
-                    className="rounded-xl bg-white border overflow-hidden hover:shadow-md transition cursor-pointer"
+                    className="rounded-xl bg-white border overflow-hidden"
                   >
-                    <div className="h-40 bg-gray-100 flex items-center justify-center">
-                      {thumb ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={imageUrl(thumb)}
-                          alt={m.nombre}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-[#6c757d] text-sm">Sin imagen</span>
-                      )}
-                    </div>
+                    <Link href={`/maquinas/${m.id}`} className="block">
+                      <div className="h-44 sm:h-40 bg-gray-100 flex items-center justify-center">
+                        {thumb ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={imageUrl(thumb)}
+                            alt={m.nombre}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-[#6c757d] text-sm">Sin imagen</span>
+                        )}
+                      </div>
+                    </Link>
                     <div className="p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-semibold">{maquinaNombrePrincipal(m)}</h3>
-                          <p className="text-sm text-[#6c757d] mt-0.5">{maquinaDetalleLinea(m)}</p>
-                          {(m.revisoresEnCurso?.length || m.tomadaPor) && (
-                            <p className="text-xs font-medium text-amber-800 mt-1">
-                              En curso:{' '}
-                              {m.revisoresEnCurso?.length
-                                ? m.revisoresEnCurso.map((r) => r.nombreCompleto).join(', ')
-                                : m.tomadaPor?.nombreCompleto}
-                            </p>
-                          )}
-                        </div>
+                      <Link href={`/maquinas/${m.id}`} className="block min-w-0">
+                        <h3 className="font-semibold text-base break-words">{maquinaNombrePrincipal(m)}</h3>
+                        <p className="text-sm text-[#6c757d] mt-0.5 break-words">{maquinaDetalleLinea(m)}</p>
+                        {m.contenedor?.trim() && (
+                          <p className="text-sm mt-1 break-words">Contenedor: {m.contenedor}</p>
+                        )}
+                        {(m.revisoresEnCurso?.length || m.tomadaPor) && (
+                          <p className="text-xs font-medium text-amber-800 mt-1 break-words">
+                            En curso:{' '}
+                            {m.revisoresEnCurso?.length
+                              ? m.revisoresEnCurso.map((r) => r.nombreCompleto).join(', ')
+                              : m.tomadaPor?.nombreCompleto}
+                          </p>
+                        )}
                         <span
-                          className={`shrink-0 text-xs text-white px-2 py-1 rounded-full ${ESTADO_COLORS[m.estado]}`}
+                          className={`inline-block mt-2 text-xs text-white px-2 py-1 rounded-full ${ESTADO_COLORS[m.estado]}`}
                         >
                           {ESTADO_LABELS[m.estado]}
                         </span>
-                      </div>
+                      </Link>
                       <div className="flex items-center justify-between gap-2 mt-2">
                         <p className="text-xs text-[#6c757d]">{m.proveedor?.nombre ?? '—'}</p>
                         <button
@@ -190,8 +188,8 @@ export default function MaquinasList() {
                 );
               })}
             </div>
-          ) : (
-            <div className="rounded-xl bg-white border overflow-hidden">
+            {viewMode === 'list' && (
+            <div className="hidden md:block rounded-xl bg-white border overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 border-b text-left">
                   <tr>
@@ -262,6 +260,8 @@ export default function MaquinasList() {
                 </tbody>
               </table>
             </div>
+            )}
+            </>
           )}
         </div>
       </AppShell>

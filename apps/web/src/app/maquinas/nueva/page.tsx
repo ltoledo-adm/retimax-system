@@ -20,6 +20,7 @@ export default function NuevaMaquinaPage() {
   const [tipo, setTipo] = useState('');
   const [marca, setMarca] = useState('');
   const [modelo, setModelo] = useState('');
+  const [contenedor, setContenedor] = useState('');
   const [anio, setAnio] = useState(String(new Date().getFullYear()));
   const [proveedorId, setProveedorId] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -61,6 +62,7 @@ export default function NuevaMaquinaPage() {
           tipo: tipo.trim() || undefined,
           marca: marca.trim() || undefined,
           modelo: modelo.trim() || undefined,
+          contenedor: contenedor.trim() || undefined,
           anio: anio.trim() ? Number(anio) : undefined,
           proveedorId,
           descripcionAcordada: descripcion || undefined,
@@ -192,6 +194,18 @@ export default function NuevaMaquinaPage() {
                   className="w-full rounded-lg border px-4 py-2"
                 />
               </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Contenedor</label>
+              <input
+                value={contenedor}
+                onChange={(e) => setContenedor(e.target.value)}
+                placeholder="Número de contenedor de la póliza"
+                className="w-full rounded-lg border px-4 py-2"
+              />
+              <p className="text-xs text-[#6c757d] mt-1">
+                Sirve para encontrar la póliza cuando se venda la máquina. Puede quedar vacío.
+              </p>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Proveedor *</label>

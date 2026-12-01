@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { EstadoMaquina } from '@retimax/shared-types';
 import { AppShell } from '@/components/AppShell';
 import { AuthGuard } from '@/components/AuthGuard';
@@ -20,7 +20,6 @@ type Ficha = {
 };
 
 export default function MisMaquinasPage() {
-  const router = useRouter();
   const [q, setQ] = useState('');
   const [filas, setFilas] = useState<Ficha[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,33 +79,34 @@ export default function MisMaquinasPage() {
           ) : (
             <div className="space-y-3">
               {filas.map((m) => (
-                <button
+                <Link
                   key={m.id}
-                  type="button"
-                  onClick={() => router.push(`/mis-maquinas/${m.id}`)}
-                  className="w-full text-left rounded-xl bg-white border p-4 flex items-center gap-3 hover:border-[#f5c842]"
+                  href={`/mis-maquinas/${m.id}`}
+                  className="block w-full text-left rounded-xl bg-white border p-4 hover:border-[#f5c842]"
                 >
-                  {m.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageUrl(m.thumbnailUrl)} alt="" className="h-14 w-14 rounded-lg object-cover bg-gray-100" />
-                  ) : (
-                    <span className="h-14 w-14 rounded-lg bg-gray-100" />
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold truncate">{m.nombre}</span>
-                    <span className="block text-sm text-[#1a1a1a] mt-0.5">
-                      {[m.marca, m.modelo].filter((parte) => parte?.trim()).join(' · ') || 'Sin marca ni modelo'}
-                    </span>
-                    <span className="block text-xs text-[#6c757d] mt-0.5">
-                      {m.revisores.length
-                        ? `${m.esMia ? 'Su revisión está abierta. ' : ''}Revisan: ${m.revisores.map((r) => r.nombre).join(', ')}`
-                        : 'Disponible'}
+                  <span className="flex gap-3">
+                    {m.thumbnailUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={imageUrl(m.thumbnailUrl)} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover bg-gray-100" />
+                    ) : (
+                      <span className="h-16 w-16 shrink-0 rounded-lg bg-gray-100" />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold break-words">{m.nombre}</span>
+                      <span className="block text-sm text-[#1a1a1a] mt-0.5 break-words">
+                        {[m.marca, m.modelo].filter((parte) => parte?.trim()).join(' · ') || 'Sin marca ni modelo'}
+                      </span>
+                      <span className="block text-xs text-[#6c757d] mt-0.5 break-words">
+                        {m.revisores.length
+                          ? `${m.esMia ? 'Su revisión está abierta. ' : ''}Revisan: ${m.revisores.map((r) => r.nombre).join(', ')}`
+                          : 'Disponible'}
+                      </span>
+                      <span className={`inline-block mt-2 text-xs text-white px-2 py-1 rounded-full ${ESTADO_COLORS[m.estado]}`}>
+                        {ESTADO_LABELS[m.estado]}
+                      </span>
                     </span>
                   </span>
-                  <span className={`shrink-0 text-xs text-white px-2 py-1 rounded-full ${ESTADO_COLORS[m.estado]}`}>
-                    {ESTADO_LABELS[m.estado]}
-                  </span>
-                </button>
+                </Link>
               ))}
             </div>
           )}

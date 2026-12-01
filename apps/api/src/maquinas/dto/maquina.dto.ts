@@ -33,6 +33,10 @@ export class CreateMaquinaDto {
   modelo?: string;
 
   @IsOptional()
+  @IsString()
+  contenedor?: string | null;
+
+  @IsOptional()
   @IsInt()
   @Min(1950)
   @Max(2100)
@@ -91,6 +95,10 @@ export class UpdateMaquinaDto {
   @IsOptional()
   @IsString()
   modelo?: string;
+
+  @IsOptional()
+  @IsString()
+  contenedor?: string | null;
 
   @IsOptional()
   @IsInt()
@@ -155,8 +163,9 @@ export class UploadImagenDto {
 }
 
 export class RegistrarTransitoDto {
+  @IsOptional()
   @IsDateString()
-  fechaDespacho!: string;
+  fechaDespacho?: string;
 
   @IsOptional()
   @IsDateString()
@@ -200,6 +209,11 @@ export class UpdateAsignacionDiagnosticoDto {
   @IsString()
   @MinLength(1)
   detalleAdicional?: string;
+}
+
+export class SaltarEstadoDto {
+  @IsIn([EstadoMaquina.EN_TRANSITO, EstadoMaquina.RECIBIDA, EstadoMaquina.EN_DIAGNOSTICO])
+  estado!: EstadoMaquina;
 }
 
 export class OmitirMantenimientoDto {

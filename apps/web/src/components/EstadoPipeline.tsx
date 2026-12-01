@@ -39,7 +39,7 @@ export function EstadoPipeline({ estadoActual, esReserva }: Props) {
 
   const hint: Partial<Record<EstadoMaquina, string>> = {
     [EstadoMaquina.COMPRADA_ITALIA]:
-      'Máquina registrada. Confirma el despacho con fecha de salida.',
+      'Máquina registrada. Si ya está en el taller, puede pasar a recibida o a diagnóstico sin fechas. Si todavía viaja, confirme el despacho.',
     [EstadoMaquina.RESERVADA]:
       'Máquina reservada para un cliente. Sigue el flujo cuando llegue al taller.',
     [EstadoMaquina.EN_TRANSITO]:
@@ -92,8 +92,7 @@ export function EstadoPipeline({ estadoActual, esReserva }: Props) {
                 title={ESTADO_LABELS[estado]}
               >
                 {isFuture && !isCurrent ? '○' : isPast ? '✓' : '●'}{' '}
-                <span className="hidden sm:inline">{ESTADO_LABELS[estado]}</span>
-                <span className="sm:hidden">{idx + 1}</span>
+                {ESTADO_LABELS[estado]}
               </div>
               {idx < pipeline.length - 1 && (
                 <span className={`text-xs ${isPast ? 'text-green-500' : 'text-gray-300'}`}>→</span>

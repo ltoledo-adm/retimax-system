@@ -170,6 +170,7 @@ model Maquina {
   tipo                 String
   marca                String
   modelo               String
+  contenedor           String?
   anio                 Int?
   proveedorId          String
   proveedor            Proveedor     @relation(fields: [proveedorId], references: [id])

@@ -32,10 +32,12 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-[#1a1a1a] px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-[#1a1a1a]">
-            RETI<span className="text-[#f5c842]">MAX</span>
-          </h1>
-          <p className="text-[#6c757d] mt-2">Ingresa a tu cuenta</p>
+          <img
+            src="/logo-importa.png"
+            alt="IMPORTA & S"
+            className="w-full h-auto"
+          />
+          <p className="text-[#6c757d] mt-4">Ingresa a tu cuenta</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
           <div>

@@ -217,6 +217,7 @@ export function toMaquinaDto(
   tipo: string;
   marca: string;
   modelo: string;
+  contenedor?: string | null;
   anio: number | null;
   proveedorId: string;
   estado: string;
@@ -315,6 +316,7 @@ export function toMaquinaDto(
     tipo: maquina.tipo,
     marca: maquina.marca,
     modelo: maquina.modelo,
+    contenedor: maquina.contenedor ?? null,
     anio: maquina.anio,
     proveedorId: maquina.proveedorId,
     proveedor: maquina.proveedor

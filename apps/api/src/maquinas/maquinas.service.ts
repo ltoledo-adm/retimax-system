@@ -185,6 +185,7 @@ export class MaquinasService {
           tipo: dto.tipo?.trim() || '',
           marca: dto.marca?.trim() || '',
           modelo: dto.modelo?.trim() || '',
+          contenedor: dto.contenedor?.trim() || null,
           anio: dto.anio ?? null,
           proveedorId: dto.proveedorId,
           descripcionLlegada: dto.descripcionLlegada,
@@ -235,6 +236,8 @@ export class MaquinasService {
         tipo: dto.tipo !== undefined ? dto.tipo.trim() : undefined,
         marca: dto.marca !== undefined ? dto.marca.trim() : undefined,
         modelo: dto.modelo !== undefined ? dto.modelo.trim() : undefined,
+        contenedor:
+          dto.contenedor === undefined ? undefined : dto.contenedor?.trim() || null,
         anio: dto.anio,
         proveedorId: dto.proveedorId,
         descripcionLlegada: dto.descripcionLlegada,
@@ -311,17 +314,16 @@ export class MaquinasService {
       throw new BadRequestException('Solo se puede despachar desde Comprada o Reservada');
     }
 
+    const fechas: Prisma.MaquinaUpdateInput = {};
+    if (dto.fechaDespacho) fechas.fechaDespacho = new Date(dto.fechaDespacho);
+    if (dto.fechaLlegadaEstimada) fechas.fechaLlegadaEstimada = new Date(dto.fechaLlegadaEstimada);
+
     const updated = await this.changeEstado(
       maquina,
       EstadoMaquina.EN_TRANSITO,
       user.id,
-      'Despacho a tránsito',
-      {
-        fechaDespacho: new Date(dto.fechaDespacho),
-        fechaLlegadaEstimada: dto.fechaLlegadaEstimada
-          ? new Date(dto.fechaLlegadaEstimada)
-          : maquina.fechaLlegadaEstimada,
-      },
+      dto.fechaDespacho ? 'Despacho a tránsito' : 'Despacho a tránsito, sin fecha de salida',
+      fechas,
     );
     return toMaquinaDto(updated);
   }
@@ -333,14 +335,49 @@ export class MaquinasService {
       throw new BadRequestException('Solo se puede recibir desde En tránsito');
     }
 
+    const fechas: Prisma.MaquinaUpdateInput = {};
+    if (fechaLlegadaReal) fechas.fechaLlegadaReal = new Date(fechaLlegadaReal);
+
     const updated = await this.changeEstado(
       maquina,
       EstadoMaquina.RECIBIDA,
       user.id,
-      'Confirmación de recepción',
-      {
-        fechaLlegadaReal: fechaLlegadaReal ? new Date(fechaLlegadaReal) : new Date(),
-      },
+      fechaLlegadaReal ? 'Confirmación de recepción' : 'Recepción sin fecha de llegada',
+      fechas,
+    );
+    return toMaquinaDto(updated);
+  }
+
+  async saltarEstado(id: string, destino: EstadoMaquina, user: Usuario) {
+    const maquina = await this.prisma.maquina.findUnique({ where: { id } });
+    if (!maquina) throw new NotFoundException('Máquina no encontrada');
+
+    const desde: Record<string, EstadoMaquina[]> = {
+      [EstadoMaquina.EN_TRANSITO]: [EstadoMaquina.COMPRADA_ITALIA, EstadoMaquina.RESERVADA],
+      [EstadoMaquina.RECIBIDA]: [
+        EstadoMaquina.COMPRADA_ITALIA,
+        EstadoMaquina.RESERVADA,
+        EstadoMaquina.EN_TRANSITO,
+      ],
+      [EstadoMaquina.EN_DIAGNOSTICO]: [
+        EstadoMaquina.COMPRADA_ITALIA,
+        EstadoMaquina.RESERVADA,
+        EstadoMaquina.EN_TRANSITO,
+        EstadoMaquina.RECIBIDA,
+      ],
+    };
+    const origenes = desde[destino];
+    if (!origenes?.includes(maquina.estado)) {
+      throw new BadRequestException(
+        'Desde el estado actual no se puede saltar a ese paso. Las máquinas que ya están en el taller pueden ir a recibida o a diagnóstico.',
+      );
+    }
+
+    const updated = await this.changeEstado(
+      maquina,
+      destino,
+      user.id,
+      'Paso directo: la máquina ya está en el taller, sin fecha de despacho ni de llegada',
     );
     return toMaquinaDto(updated);
   }

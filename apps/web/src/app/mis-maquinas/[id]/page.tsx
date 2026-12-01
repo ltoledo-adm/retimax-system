@@ -91,19 +91,19 @@ export default function MiMaquinaPage() {
             <p className="text-red-600 text-sm">{error || 'Máquina no encontrada'}</p>
           ) : (
             <>
-              <div className="rounded-xl bg-white border p-5 space-y-3">
+              <div className="rounded-xl bg-white border p-4 sm:p-5 space-y-3 min-w-0">
                 {ficha.imagenes[0] && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={imageUrl(ficha.imagenes[0].url)}
                     alt={ficha.nombre}
-                    className="w-full max-h-64 object-contain bg-gray-50 rounded-lg"
+                    className="w-full max-h-72 object-contain bg-gray-50 rounded-lg"
                   />
                 )}
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h2 className="text-2xl font-bold">{maquinaNombrePrincipal(ficha)}</h2>
-                    <p className="text-[#6c757d]">{maquinaDetalleLinea({ ...ficha, anio: null })}</p>
+                  <div className="min-w-0">
+                    <h2 className="text-xl sm:text-2xl font-bold break-words">{maquinaNombrePrincipal(ficha)}</h2>
+                    <p className="text-[#6c757d] break-words">{maquinaDetalleLinea({ ...ficha, anio: null })}</p>
                   </div>
                   <span className={`text-xs text-white px-2 py-1 rounded-full ${ESTADO_COLORS[ficha.estado]}`}>
                     {ESTADO_LABELS[ficha.estado]}

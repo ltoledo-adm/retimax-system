@@ -218,6 +218,7 @@ export interface MaquinaDto {
   tipo: string;
   marca: string;
   modelo: string;
+  contenedor?: string | null;
   anio?: number | null;
   esReserva?: boolean;
   pedidoReserva?: PedidoReservaResumenMaquinaDto | null;

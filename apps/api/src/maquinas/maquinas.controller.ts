@@ -16,6 +16,7 @@ import {
   FinalizarDiagnosticoDto,
   NotaDiagnosticoDto,
   OmitirMantenimientoDto,
+  SaltarEstadoDto,
   UpdateAsignacionDiagnosticoDto,
 } from './dto/maquina.dto';
 import { MaquinasService } from './maquinas.service';
@@ -118,6 +119,15 @@ export class MaquinasController {
     @CurrentUser() user: Usuario,
   ) {
     return this.maquinasService.registrarTransito(id, dto, user);
+  }
+
+  @Post(':id/saltar')
+  saltarEstado(
+    @Param('id') id: string,
+    @Body() dto: SaltarEstadoDto,
+    @CurrentUser() user: Usuario,
+  ) {
+    return this.maquinasService.saltarEstado(id, dto.estado, user);
   }
 
   @Post(':id/recibida')
