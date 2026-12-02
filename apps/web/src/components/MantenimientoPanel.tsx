@@ -37,7 +37,7 @@ function TrabajoCard({
   modo: 'pendiente' | 'curso' | 'aprobado';
 }) {
   const fotos = fotosDeTrabajo(imagenes, i.id);
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(modo === 'pendiente');
   const [precioAcordado, setPrecioAcordado] = useState(
     i.precioMantenimientoAcordado ?? i.precioMantenimientoEstimado ?? '',
   );
@@ -62,14 +62,6 @@ function TrabajoCard({
       {abierto && (
         <div className="mt-2 space-y-2">
           <p className="text-xs text-[#6c757d]">Orden: {i.descripcion}</p>
-          {i.detalleTrabajo && (
-            <p className="bg-gray-50 p-2 rounded text-sm">
-              <span className="font-medium">Trabajo realizado:</span> {i.detalleTrabajo}
-            </p>
-          )}
-          {i.observaciones && (
-            <p className="text-[#6c757d] text-xs">Observaciones del técnico: {i.observaciones}</p>
-          )}
           <AvancesList avances={i.avances} />
           {fotos.length > 0 && (
             <div>
@@ -87,6 +79,17 @@ function TrabajoCard({
                 ))}
               </div>
             </div>
+          )}
+          {i.detalleTrabajo && (
+            <p className="bg-gray-50 p-2 rounded text-sm">
+              <span className="font-medium">
+                {modo === 'curso' ? 'Trabajo realizado:' : 'Cómo entregó la máquina:'}
+              </span>{' '}
+              {i.detalleTrabajo}
+            </p>
+          )}
+          {i.observaciones && (
+            <p className="text-[#6c757d] text-xs">Observaciones del técnico: {i.observaciones}</p>
           )}
           <div className="text-xs text-[#6c757d] grid grid-cols-1 sm:grid-cols-2 gap-1">
             <p>Estado: {(i.estadoIntervencion ?? 'ASIGNADO').replace(/_/g, ' ')}</p>

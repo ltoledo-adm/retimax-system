@@ -1,5 +1,24 @@
 import { MaquinaDto } from '@retimax/shared-types';
 
+/** Quién sigue trabajando y quién ya envió el cierre para aprobación. */
+export function lineasRevision(
+  m: Pick<MaquinaDto, 'revisoresEnCurso' | 'revisoresPorAprobar' | 'tomadaPor'>,
+): string[] {
+  const lineas: string[] = [];
+  if (m.revisoresEnCurso?.length) {
+    lineas.push(`En curso: ${m.revisoresEnCurso.map((r) => r.nombreCompleto).join(', ')}`);
+  }
+  if (m.revisoresPorAprobar?.length) {
+    lineas.push(
+      `Pendiente de aprobar: ${m.revisoresPorAprobar.map((r) => r.nombreCompleto).join(', ')}`,
+    );
+  }
+  if (!lineas.length && m.tomadaPor) {
+    lineas.push(`En curso: ${m.tomadaPor.nombreCompleto}`);
+  }
+  return lineas;
+}
+
 /** Título principal: nombre ingresado por el usuario */
 export function maquinaNombrePrincipal(m: Pick<MaquinaDto, 'nombre'>): string {
   return m.nombre.trim();

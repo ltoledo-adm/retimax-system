@@ -516,18 +516,23 @@ export function TrabajoEmpleadoPanel({
           </form>
 
           {!mostrarCierre ? (
+            <>
             <button
               type="button"
               onClick={() => setMostrarCierre(true)}
               className="rounded-lg border border-green-700 text-green-800 px-4 py-2 text-sm font-semibold"
             >
-              Ya terminé: pasar a finalizado
+              Ya terminé: escribir cómo quedó la máquina
             </button>
-          ) : (
-          <form onSubmit={finalizar} className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <p className="text-sm font-medium">Trabajo terminado</p>
             <p className="text-xs text-[#6c757d]">
-              Solo cuando esta máquina ya quedó lista. Cierra el trabajo y lo envía a aprobación. El día se guarda arriba.
+              Esto todavía no se envió. El administrador lo sigue viendo en curso hasta que escriba cómo quedó y lo envíe.
+            </p>
+            </>
+          ) : (
+          <form onSubmit={finalizar} className="space-y-2 rounded-lg border border-green-200 bg-green-50 p-3">
+            <p className="text-sm font-medium">Cómo quedó la máquina</p>
+            <p className="text-xs text-[#6c757d]">
+              Escriba cómo la entregó. Lo que anotó cada día y las fotos se conservan. Al enviar, pasa a aprobación.
             </p>
             <label className="block text-xs text-[#6c757d]">
               Fecha de finalización
@@ -542,7 +547,7 @@ export function TrabajoEmpleadoPanel({
             <textarea
               value={cierre.detalle}
               onChange={(e) => setCierre((p) => ({ ...p, detalle: e.target.value }))}
-              placeholder="Detalle completo del trabajo realizado"
+              placeholder="Cómo quedó la máquina al entregarla"
               rows={3}
               className="w-full rounded-lg border px-3 py-2 text-sm"
               required

@@ -8,7 +8,7 @@ import { AppShell } from '@/components/AppShell';
 import { AuthGuard } from '@/components/AuthGuard';
 import { apiFetch, imageUrl } from '@/lib/api';
 import { ESTADO_COLORS, ESTADO_LABELS } from '@/lib/labels';
-import { maquinaDetalleLinea, maquinaNombrePrincipal } from '@/lib/maquina-display';
+import { lineasRevision, maquinaDetalleLinea, maquinaNombrePrincipal } from '@/lib/maquina-display';
 
 type ViewMode = 'grid' | 'list';
 
@@ -154,14 +154,11 @@ export default function MaquinasList() {
                         {m.contenedor?.trim() && (
                           <p className="text-sm mt-1 break-words">Contenedor: {m.contenedor}</p>
                         )}
-                        {(m.revisoresEnCurso?.length || m.tomadaPor) && (
-                          <p className="text-xs font-medium text-amber-800 mt-1 break-words">
-                            En curso:{' '}
-                            {m.revisoresEnCurso?.length
-                              ? m.revisoresEnCurso.map((r) => r.nombreCompleto).join(', ')
-                              : m.tomadaPor?.nombreCompleto}
+                        {lineasRevision(m).map((linea) => (
+                          <p key={linea} className="text-xs font-medium text-amber-800 mt-1 break-words">
+                            {linea}
                           </p>
-                        )}
+                        ))}
                         <span
                           className={`inline-block mt-2 text-xs text-white px-2 py-1 rounded-full ${ESTADO_COLORS[m.estado]}`}
                         >
@@ -235,14 +232,11 @@ export default function MaquinasList() {
                         </td>
                         <td className="p-3">
                           {m.precioVentaUsd ? `$${m.precioVentaUsd}` : '—'}
-                          {(m.revisoresEnCurso?.length || m.tomadaPor) && (
-                            <p className="text-xs text-amber-800">
-                              En curso:{' '}
-                              {m.revisoresEnCurso?.length
-                                ? m.revisoresEnCurso.map((r) => r.nombreCompleto).join(', ')
-                                : m.tomadaPor?.nombreCompleto}
+                          {lineasRevision(m).map((linea) => (
+                            <p key={linea} className="text-xs text-amber-800">
+                              {linea}
                             </p>
-                          )}
+                          ))}
                         </td>
                         <td className="p-3 text-right">
                           <button

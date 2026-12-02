@@ -85,7 +85,8 @@ export class MaquinasService {
     const revisores = await this.revisoresPorMaquina(maquinas.map((m) => m.id));
     return maquinas.map((m) => ({
       ...toMaquinaDto(m),
-      revisoresEnCurso: revisores.get(m.id) ?? [],
+      revisoresEnCurso: revisores.enCurso.get(m.id) ?? [],
+      revisoresPorAprobar: revisores.porAprobar.get(m.id) ?? [],
     }));
   }
 
@@ -97,12 +98,17 @@ export class MaquinasService {
     });
     if (!maquina) throw new NotFoundException('Máquina no encontrada');
     const revisores = await this.revisoresPorMaquina([maquina.id]);
-    return { ...toMaquinaDto(maquina), revisoresEnCurso: revisores.get(maquina.id) ?? [] };
+    return {
+      ...toMaquinaDto(maquina),
+      revisoresEnCurso: revisores.enCurso.get(maquina.id) ?? [],
+      revisoresPorAprobar: revisores.porAprobar.get(maquina.id) ?? [],
+    };
   }
 
   private async revisoresPorMaquina(ids: string[]) {
-    const grupos = new Map<string, { id: string; nombreCompleto: string }[]>();
-    if (!ids.length) return grupos;
+    const enCurso = new Map<string, { id: string; nombreCompleto: string }[]>();
+    const porAprobar = new Map<string, { id: string; nombreCompleto: string }[]>();
+    if (!ids.length) return { enCurso, porAprobar };
     const rows = await this.prisma.intervencion.findMany({
       where: {
         maquinaId: { in: ids },
@@ -118,6 +124,7 @@ export class MaquinasService {
       },
       select: {
         maquinaId: true,
+        estadoIntervencion: true,
         responsableId: true,
         responsableNombre: true,
         responsable: { select: { id: true, nombre: true, apellido: true } },
@@ -129,13 +136,14 @@ export class MaquinasService {
         ? `${row.responsable.nombre} ${row.responsable.apellido}`.trim()
         : row.responsableNombre?.trim();
       if (!nombreCompleto) continue;
+      const grupos = row.estadoIntervencion === EstadoIntervencion.FINALIZADO ? porAprobar : enCurso;
       const lista = grupos.get(row.maquinaId) ?? [];
       if (!lista.some((item) => item.id === row.responsableId)) {
         lista.push({ id: row.responsableId, nombreCompleto });
       }
       grupos.set(row.maquinaId, lista);
     }
-    return grupos;
+    return { enCurso, porAprobar };
   }
 
   async getHistorialEstados(id: string) {

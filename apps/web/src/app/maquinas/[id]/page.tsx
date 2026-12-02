@@ -25,7 +25,7 @@ import { ImagePicker } from '@/components/ImagePicker';
 import { apiFetch } from '@/lib/api';
 import { prepararFotos } from '@/lib/preparar-foto';
 import { formatFecha, formatDateTime } from '@/lib/dates';
-import { maquinaDetalleLinea, maquinaNombreConMarca, maquinaNombrePrincipal } from '@/lib/maquina-display';
+import { lineasRevision, maquinaDetalleLinea, maquinaNombreConMarca, maquinaNombrePrincipal } from '@/lib/maquina-display';
 import {
   AREA_LABELS,
   ESTADO_COLORS,
@@ -472,14 +472,11 @@ export default function MaquinaDetailPage() {
               <div className="min-w-0">
                 <h2 className="text-xl sm:text-2xl font-bold break-words">{maquinaNombrePrincipal(maquina)}</h2>
                 <p className="text-base sm:text-lg text-[#6c757d] break-words">{maquinaDetalleLinea(maquina)}</p>
-                {(maquina.revisoresEnCurso?.length || maquina.tomadaPor) && (
-                  <p className="text-sm font-medium text-amber-800 mt-1">
-                    En curso:{' '}
-                    {maquina.revisoresEnCurso?.length
-                      ? maquina.revisoresEnCurso.map((r) => r.nombreCompleto).join(', ')
-                      : maquina.tomadaPor?.nombreCompleto}
+                {lineasRevision(maquina).map((linea) => (
+                  <p key={linea} className="text-sm font-medium text-amber-800 mt-1">
+                    {linea}
                   </p>
-                )}
+                ))}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span
