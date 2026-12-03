@@ -46,18 +46,23 @@ export default function MaquinasList() {
 
   const filtered = useMemo(() => {
     const base = estadoFilter ? maquinas : maquinas.filter((m) => m.estado !== EstadoMaquina.VENDIDA);
-    const q = search.trim().toLowerCase();
-    if (!q) return base;
-    return base.filter(
-      (m) =>
-        m.nombre.toLowerCase().includes(q) ||
-        m.tipo.toLowerCase().includes(q) ||
-        m.marca.toLowerCase().includes(q) ||
-        m.modelo.toLowerCase().includes(q) ||
-        m.contenedor?.toLowerCase().includes(q) ||
-        m.proveedor?.nombre.toLowerCase().includes(q) ||
-        ESTADO_LABELS[m.estado].toLowerCase().includes(q),
-    );
+    const palabras = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!palabras.length) return base;
+    return base.filter((m) => {
+      const texto = [
+        m.nombre,
+        m.tipo,
+        m.marca,
+        m.modelo,
+        m.contenedor,
+        m.proveedor?.nombre,
+        ESTADO_LABELS[m.estado],
+      ]
+        .filter((parte) => parte?.trim())
+        .join(' ')
+        .toLowerCase();
+      return palabras.every((palabra) => texto.includes(palabra));
+    });
   }, [maquinas, search, estadoFilter]);
 
   return (
@@ -96,8 +101,8 @@ export default function MaquinasList() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nombre, marca, modelo, proveedor o estado..."
-              className="flex-1 rounded-lg border px-4 py-2.5"
+              placeholder="Nombre, marca, modelo o proveedor. Ej: torno Labor"
+              className="flex-1 rounded-lg border px-4 py-2.5 text-base"
             />
             <div className="flex rounded-lg border overflow-hidden shrink-0">
               <button

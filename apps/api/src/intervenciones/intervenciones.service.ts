@@ -80,18 +80,20 @@ export class IntervencionesService {
 
   async listMaquinas(user: Usuario, q?: string) {
     const empleadoId = await this.empleadoActivoId(user);
-    const texto = q?.trim();
+    const palabras = q?.trim().split(/\s+/).filter(Boolean) ?? [];
     const rows = await this.prisma.maquina.findMany({
       where: {
         estado: { not: EstadoMaquina.VENDIDA },
-        ...(texto
+        ...(palabras.length
           ? {
-              OR: [
-                { nombre: { contains: texto, mode: 'insensitive' } },
-                { tipo: { contains: texto, mode: 'insensitive' } },
-                { marca: { contains: texto, mode: 'insensitive' } },
-                { modelo: { contains: texto, mode: 'insensitive' } },
-              ],
+              AND: palabras.map((palabra) => ({
+                OR: [
+                  { nombre: { contains: palabra, mode: 'insensitive' as const } },
+                  { tipo: { contains: palabra, mode: 'insensitive' as const } },
+                  { marca: { contains: palabra, mode: 'insensitive' as const } },
+                  { modelo: { contains: palabra, mode: 'insensitive' as const } },
+                ],
+              })),
             }
           : {}),
       },

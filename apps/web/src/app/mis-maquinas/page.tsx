@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { EstadoMaquina } from '@retimax/shared-types';
 import { AppShell } from '@/components/AppShell';
@@ -11,6 +11,7 @@ import { ESTADO_COLORS, ESTADO_LABELS } from '@/lib/labels';
 type Ficha = {
   id: string;
   nombre: string;
+  tipo: string;
   marca: string;
   modelo: string;
   estado: EstadoMaquina;
@@ -25,13 +26,11 @@ export default function MisMaquinasPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  async function load(texto = q) {
+  async function load() {
     setLoading(true);
     setError('');
     try {
-      const data = await apiFetch<Ficha[]>(
-        `/mis-trabajos/maquinas${texto.trim() ? `?q=${encodeURIComponent(texto.trim())}` : ''}`,
-      );
+      const data = await apiFetch<Ficha[]>('/mis-trabajos/maquinas');
       setFilas(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al cargar');
@@ -40,8 +39,17 @@ export default function MisMaquinasPage() {
     }
   }
 
+  const visibles = useMemo(() => {
+    const palabras = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!palabras.length) return filas;
+    return filas.filter((m) => {
+      const texto = [m.nombre, m.tipo, m.marca, m.modelo].join(' ').toLowerCase();
+      return palabras.every((palabra) => texto.includes(palabra));
+    });
+  }, [filas, q]);
+
   useEffect(() => {
-    load('');
+    void load();
   }, []);
 
   return (
@@ -51,34 +59,23 @@ export default function MisMaquinasPage() {
           <div>
             <h2 className="text-2xl font-bold">Máquinas</h2>
             <p className="text-sm text-[#6c757d]">
-              Busque por marca o modelo y deslice la lista. Si un compañero ya la está revisando, usted también puede hacer la suya.
+              Mientras escribe el nombre, la marca o el modelo, la lista se va achicando. Si un compañero ya la está revisando, usted también puede hacer la suya.
             </p>
           </div>
-          <form
-            className="flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void load(q);
-            }}
-          >
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar por marca, modelo o nombre"
-              className="flex-1 rounded-lg border px-3 py-2"
-            />
-            <button type="submit" className="rounded-lg bg-[#1a1a1a] text-white px-4 py-2 text-sm font-semibold">
-              Buscar
-            </button>
-          </form>
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Escriba el modelo, la marca o el nombre"
+            className="w-full rounded-lg border px-3 py-2 text-base"
+          />
           {error && <p className="text-red-600 text-sm">{error}</p>}
           {loading ? (
             <p className="text-[#6c757d]">Cargando...</p>
-          ) : filas.length === 0 ? (
+          ) : visibles.length === 0 ? (
             <p className="text-[#6c757d]">No hay máquinas con esa marca, modelo o nombre.</p>
           ) : (
             <div className="space-y-3">
-              {filas.map((m) => (
+              {visibles.map((m) => (
                 <Link
                   key={m.id}
                   href={`/mis-maquinas/${m.id}`}
